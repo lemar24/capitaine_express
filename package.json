@@ -1,0 +1,29 @@
+{
+  "name": "capitaine-express",
+  "version": "0.24.1",
+  "description": "Plateforme de gestion semi-offline pour Capitaine Express",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "concurrently -n SERVER,FRONT -c blue,green \"npm:dev:server\" \"npm:dev:front\"",
+    "dev:server": "node server/index.js",
+    "dev:front": "vite",
+    "build": "vite build",
+    "start": "node server/start-production.js",
+    "init-db": "node -e \"require('./server/db.js')\""
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.3.0",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "recharts": "^2.12.7",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "concurrently": "^9.0.1",
+    "vite": "^5.4.8"
+  }
+}
