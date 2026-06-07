@@ -67,6 +67,46 @@ La saisisseuse peut alors saisir depuis son téléphone tant qu'elle est sur le 
 
 Nécessite internet. Le projet contient un `Dockerfile` prêt à l'emploi.
 
+### Sur un serveur avec Docker Compose
+
+Depuis le dossier du projet :
+
+```bash
+docker compose up -d --build
+```
+
+L'application sera disponible sur :
+
+```text
+http://localhost:3001
+```
+
+Si le serveur est distant, remplace `localhost` par l'adresse IP ou le nom de domaine
+du serveur :
+
+```text
+http://IP_DU_SERVEUR:3001
+```
+
+Commandes utiles :
+
+```bash
+docker compose logs -f
+docker compose restart
+docker compose down
+```
+
+Les donnees SQLite sont conservees dans le volume Docker `capitaine_data`.
+Ne supprime pas ce volume sauf si tu veux effacer les donnees.
+
+Pour sauvegarder la base depuis le conteneur :
+
+```bash
+docker compose exec capitaine-express cp /data/capitaine-express.db /data/capitaine-express.backup.db
+```
+
+### Sur un hebergeur Docker
+
 Sur un hébergeur comme **Render.com**, **Railway.app** ou un petit serveur (VPS) :
 1. Crée un compte.
 2. Connecte le projet (dépôt Git) ou téléverse-le.

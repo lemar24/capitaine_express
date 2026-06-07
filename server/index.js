@@ -66,6 +66,50 @@ ensureDefaultUsers();
 // MIGRATIONS v0.9 : kilometrage, traversee ville, position pneu
 // ============================================================
 function migrateSchemaV09() {
+  // Certaines migrations ci-dessous ajoutent des colonnes avec REFERENCES vers
+  // ces tables. Elles doivent donc exister avant de preparer les ALTER TABLE,
+  // notamment lors du tout premier lancement d'une base neuve.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS stock_articles (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      nom TEXT NOT NULL,
+      categorie TEXT,
+      unite TEXT DEFAULT 'pièce',
+      stock_actuel REAL NOT NULL DEFAULT 0,
+      seuil_alerte REAL DEFAULT 0,
+      prix_moyen INTEGER DEFAULT 0,
+      actif INTEGER NOT NULL DEFAULT 1,
+      commentaire TEXT,
+      cree_le DATETIME DEFAULT CURRENT_TIMESTAMP,
+      modifie_le DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS stock_mouvements (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      article_id INTEGER NOT NULL REFERENCES stock_articles(id) ON DELETE CASCADE,
+      type TEXT NOT NULL CHECK(type IN ('entree','sortie')),
+      quantite REAL NOT NULL,
+      prix_unitaire INTEGER,
+      cout_total INTEGER,
+      date_mouvement DATE NOT NULL,
+      fournisseur TEXT,
+      motif TEXT,
+      camion_id INTEGER REFERENCES camions(id),
+      commentaire TEXT,
+      cree_le DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS idx_stock_mvt_article ON stock_mouvements(article_id);
+    CREATE INDEX IF NOT EXISTS idx_stock_mvt_date ON stock_mouvements(date_mouvement);
+
+    CREATE TABLE IF NOT EXISTS categories_depenses (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      code TEXT NOT NULL UNIQUE,
+      libelle TEXT NOT NULL,
+      ordre INTEGER DEFAULT 0,
+      actif INTEGER NOT NULL DEFAULT 1,
+      cree_le DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
   // Ajout de colonnes si elles n'existent pas
   const migrations = [
     { table: 'types_tours', column: 'km_par_tour', sql: 'ALTER TABLE types_tours ADD COLUMN km_par_tour INTEGER DEFAULT 30' },
