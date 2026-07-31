@@ -713,6 +713,12 @@ function TourModal({ open, edition, journeeId, typesTours, partenaires, synthese
   }
 
   const estPartenaire = !!form.partenaire_id;
+  // Fond de brousse SPECIFIQUE au type de tour selectionne (sinon fond global).
+  // C'est ce cout qui sert de base au benefice partenaire (aligne sur le backend).
+  const typeSelectionne = typesTours.find((t) => t.id === Number(form.type_tour_id));
+  const coutDuType = (typeSelectionne?.cout_par_defaut != null)
+    ? typeSelectionne.cout_par_defaut
+    : fondDeBrousse;
   const total = (form.nombre || 0) * (form.prix_unitaire || 0);
   const surplusUnitaire = estPartenaire ? 0 : (form.surplus_unitaire ?? (form.traversee_ville ? surplusTraversee : surplusNormal));
   const surplusTotal = (form.nombre || 0) * surplusUnitaire;
@@ -787,11 +793,11 @@ function TourModal({ open, edition, journeeId, typesTours, partenaires, synthese
               <strong>Tour partenaire — pas de surplus chauffeur</strong>
               {estDirection ? (
                 <>
-                  <p>Le prix est négocié par la direction. On considère {fmt(fondDeBrousse)} FCFA de fond de brousse (capital), le reste est du bénéfice.</p>
+                  <p>Le prix est négocié par la direction. On considère {fmt(coutDuType)} FCFA de fond de brousse (capital), le reste est du bénéfice.</p>
                   {form.prix_unitaire > 0 && (
                     <p style={{ marginTop: 6 }}>
-                      Bénéfice estimé : <strong>{fmt(Math.max(0, (form.prix_unitaire || 0) - fondDeBrousse) * (form.nombre || 0))} FCFA</strong>
-                      <span className="muted"> ({form.nombre || 0} × ({fmt(form.prix_unitaire || 0)} − {fmt(fondDeBrousse)}))</span>
+                      Bénéfice estimé : <strong>{fmt(Math.max(0, (form.prix_unitaire || 0) - coutDuType) * (form.nombre || 0))} FCFA</strong>
+                      <span className="muted"> ({form.nombre || 0} × ({fmt(form.prix_unitaire || 0)} − {fmt(coutDuType)}))</span>
                     </p>
                   )}
                 </>
